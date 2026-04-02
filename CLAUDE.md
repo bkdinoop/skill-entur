@@ -108,10 +108,16 @@ The Entur skill is located in `.claude/skills/entur/SKILL.md` and provides conve
    - Displays 20 most recent active disruptions
    - No stop search required
 
+4. **Route Planning Queries** - "Plan a route from Oslo S to Bergen"
+   - Searches for both origin and destination stops
+   - Gets user selection if multiple matches
+   - Displays up to 3 route options with legs and transfer details
+
 **Scripts:**
 
 - `.claude/skills/entur/scripts/search-stop.sh "stop name"` - Search for stops
 - `.claude/skills/entur/scripts/get-departures.sh "NSR:StopPlace:XXXXX" MINUTES` - Get departures
+- `.claude/skills/entur/scripts/plan-route.sh "NSR:StopPlace:XXXXX" "NSR:StopPlace:XXXXX" [HH:MM]` - Plan routes between stops
 - `.claude/skills/entur/scripts/get-disruptions.sh` - Check service disruptions
 
 Both scripts can be run standalone from the command line for testing.
