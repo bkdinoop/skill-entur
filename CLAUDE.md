@@ -89,7 +89,7 @@ API documentation: https://developer.entur.org/
 
 ## Using the Entur Skill
 
-The Entur skill is located in `.claude/skills/entur.md` and provides conversational access to Norwegian public transport data.
+The Entur skill is located in `.claude/skills/entur/SKILL.md` and provides conversational access to Norwegian public transport data.
 
 **Query Types:**
 
@@ -105,7 +105,7 @@ The Entur skill is located in `.claude/skills/entur.md` and provides conversatio
 
 **Scripts:**
 
-- `scripts/search-stop.sh "stop name"` - Search for stops
-- `scripts/get-departures.sh "NSR:StopPlace:XXXXX" MINUTES` - Get departures
+- `.claude/skills/entur/scripts/search-stop.sh "stop name"` - Search for stops
+- `.claude/skills/entur/scripts/get-departures.sh "NSR:StopPlace:XXXXX" MINUTES` - Get departures
 
 Both scripts can be run standalone from the command line for testing.

@@ -32,7 +32,7 @@ Extract the stop name from the user's query (e.g., "Oslo S", "Bergen stasjon", "
 Run the search script:
 
 ```bash
-./scripts/search-stop.sh "STOP_NAME"
+./.claude/skills/entur/scripts/search-stop.sh "STOP_NAME"
 ```
 
 **Handle results:**
@@ -58,7 +58,7 @@ Valid time windows: 1-180 minutes.
 Run the departures script with the selected stop ID:
 
 ```bash
-./scripts/get-departures.sh "NSR:StopPlace:XXXXX" TIME_MINUTES
+./.claude/skills/entur/scripts/get-departures.sh "NSR:StopPlace:XXXXX" TIME_MINUTES
 ```
 
 **Handle results:**
@@ -81,11 +81,11 @@ Run the departures script with the selected stop ID:
 User: "Show me trains from Oslo S in the next 20 minutes"
 
 Claude:
-[runs ./scripts/search-stop.sh "Oslo S"]
+[runs ./.claude/skills/entur/scripts/search-stop.sh "Oslo S"]
 
 Found: Oslo S (NSR:StopPlace:59872)
 
-[runs ./scripts/get-departures.sh "NSR:StopPlace:59872" 20]
+[runs ./.claude/skills/entur/scripts/get-departures.sh "NSR:StopPlace:59872" 20]
 
 Here are the departures from Oslo S in the next 20 minutes:
 
@@ -101,7 +101,7 @@ TIME     LINE     DESTINATION           PLATFORM     MODE
 User: "Search for stops named Oslo"
 
 Claude:
-[runs ./scripts/search-stop.sh "Oslo"]
+[runs ./.claude/skills/entur/scripts/search-stop.sh "Oslo"]
 
 Found these stops:
 
@@ -117,7 +117,7 @@ NSR:StopPlace:58195            Oslo bussterminal         Oslo
 User: "When is the next bus from Sentrum?"
 
 Claude:
-[runs ./scripts/search-stop.sh "Sentrum"]
+[runs ./.claude/skills/entur/scripts/search-stop.sh "Sentrum"]
 
 I found multiple stops matching "Sentrum":
 
@@ -131,7 +131,7 @@ Which stop would you like departures from?
 
 ## Notes
 
-- Scripts are in `scripts/` directory and must be executable
+- Scripts are in `.claude/skills/entur/scripts/` directory and must be executable
 - Both scripts follow repository shell scripting guidelines
 - Default time window is 10 minutes if not specified by user
 - Scripts handle errors via exit codes and STDERR
