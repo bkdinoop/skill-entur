@@ -26,28 +26,22 @@ set -euo pipefail
 #   1 on API failure
 call_geocoder_api() {
   local query="$1"
-  local endpoint="https://api.entur.io/geocoder/v1/graphql"
+  local endpoint="https://api.entur.io/geocoder/v2/autocomplete"
 
-  local graphql_query
-  graphql_query=$(cat <<EOF
-{
-  "query": "query { geocoder { search(text: \\"${query}\\") { features { properties { id name locality category } } } } }"
-}
-EOF
-)
+  # URL encode the query
+  local encoded_query
+  encoded_query=$(printf '%s' "${query}" | jq -sRr @uri)
 
   local response
-  if ! response=$(curl -s -X POST "${endpoint}" \
-    -H "Content-Type: application/json" \
-    -H "ET-Client-Name: skill-entur" \
-    -d "${graphql_query}"); then
+  if ! response=$(curl -s "${endpoint}?text=${encoded_query}" \
+    -H "ET-Client-Name: skill-entur"); then
     echo "Error: Failed to call Geocoder API" >&2
     return 1
   fi
 
-  # Check for errors in response
-  if echo "${response}" | jq -e '.errors' > /dev/null 2>&1; then
-    echo "Error: API returned errors: $(echo "${response}" | jq -r '.errors[0].message')" >&2
+  # Check if response is empty
+  if [[ -z "${response}" ]]; then
+    echo "Error: Empty response from Geocoder API" >&2
     return 1
   fi
 
@@ -64,9 +58,10 @@ EOF
 # Returns:
 #   0 on success
 filter_stop_places() {
-  jq -r '.data.geocoder.search.features
-    | map(select(.properties.category == "onstreetBus" or .properties.category == "railStation"))
-    | .[]
+  jq -r '.features[]?
+    | select(.properties.category != null)
+    | select(.properties.category | type == "array")
+    | select(.properties.category | contains(["onstreetBus"]) or contains(["railStation"]) or contains(["metroStation"]) or contains(["tramStop"]) or contains(["ferryStop"]) or contains(["busStation"]) or contains(["onstreetTram"]))
     | [.properties.id, .properties.name, .properties.locality] | @tsv'
 }
 
