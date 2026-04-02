@@ -1,6 +1,6 @@
 ---
 name: entur
-description: Query Norwegian public transport departures, search for stops, and check service disruptions using Entur API. Use when user asks about trains, buses, departures from Norwegian locations, wants to search for stops/stations, or check for disruptions/delays.
+description: Query Norwegian public transport departures, search for stops, plan routes, and check service disruptions using Entur API. Use when user asks about trains, buses, departures from Norwegian locations, wants to search for stops/stations, plan routes between destinations, or check for disruptions/delays.
 ---
 
 # Entur - Norwegian Public Transport
@@ -16,6 +16,8 @@ Invoke this skill when:
 - Norwegian place names are mentioned (Oslo, Bergen, Trondheim, etc.)
 - User wants to check for service disruptions or delays
 - Keywords: "disruptions", "delays", "issues", "problems", "service status", "cancellations"
+- User wants to plan a route between two locations
+- Keywords: "route", "how do I get from", "directions", "journey", "plan a trip", "navigate from"
 
 ## Execution Flow
 
@@ -27,8 +29,10 @@ Determine if the user wants:
 1. **Departures** - show upcoming departures from a stop
 2. **Search only** - just find and display matching stops
 3. **Disruptions** - show current service disruptions across Norway
+4. **Route Planning** - plan a route between two locations
 
 If disruptions requested, skip to Step 4 (Get Disruptions).
+If route planning requested, skip to Step 5 (Plan Route).
 Otherwise, proceed to Step 2 (Search for Stop).
 
 ### Step 2: Search for Stop
@@ -97,6 +101,28 @@ Run the disruptions script:
 
 - If the script exits with code 1, read STDERR and explain the error to the user
 - If the error indicates network/API issues, suggest trying again later
+
+### Step 5: Plan Route (if requested)
+
+Extract the origin and destination from the user's query.
+
+Run the route planning script:
+
+```bash
+./.claude/skills/entur/scripts/plan-route.sh "ORIGIN" "DESTINATION"
+```
+
+**Handle results:**
+
+- **Route(s) found:** Present the formatted journey leg(s) to the user, showing steps, stops, times, and line information.
+
+- **No route found:** Inform the user that no route is available. Suggest checking the stop names or trying alternative locations.
+
+**Error handling:**
+
+- If the script exits with code 1, read STDERR and explain the error to the user
+- If the error indicates network/API issues, suggest trying again later
+- If the error is about invalid input, explain that both origin and destination are required and should be valid stop names
 
 ## Examples
 
@@ -170,10 +196,34 @@ R10                    Signaling issues between Lillestrøm and Eidsvoll
 Bus 31                 Route diverted due to road closure on Karl Johans gate
 ```
 
+**Example 5: Route Planning Query**
+
+```
+User: "How do I get from Oslo S to Bergen?"
+
+Claude:
+[runs ./.claude/skills/entur/scripts/plan-route.sh "Oslo S" "Bergen"]
+
+Here's a route from Oslo S to Bergen:
+
+LEG 1: Walk
+From: Oslo S
+To: Oslo Central Station
+Duration: 2 min
+
+LEG 2: Train
+From: Oslo S (Platform 2)
+To: Bergen (Platform 1)
+Line: L1
+Departure: 14:30
+Arrival: 22:15
+Duration: 7h 45m
+```
+
 ## Notes
 
-- Scripts are in `.claude/skills/entur/scripts/` directory and must be executable (search-stop.sh, get-departures.sh, get-disruptions.sh)
-- Both scripts follow repository shell scripting guidelines
+- Scripts are in `.claude/skills/entur/scripts/` directory and must be executable (search-stop.sh, get-departures.sh, get-disruptions.sh, plan-route.sh)
+- All scripts follow repository shell scripting guidelines
 - Default time window is 10 minutes if not specified by user
 - Scripts handle errors via exit codes and STDERR
 - Always present script output in a readable format to the user
