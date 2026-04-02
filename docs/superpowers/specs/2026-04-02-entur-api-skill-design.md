@@ -11,6 +11,7 @@ Build a Claude Code skill for querying Norwegian public transport departures via
 ## Goals
 
 - Enable users to query Norwegian public transport departures conversationally
+- Enable users to search for stops/stations by name
 - Use shell scripts as query tools for Entur API integration
 - Display results in human-readable table format
 - Handle ambiguous stop names gracefully with user selection
@@ -146,7 +147,8 @@ Note: `timeRange` is in seconds (10 minutes = 600 seconds).
 
 **Trigger Conditions:**
 - User asks about departures, trains, buses from Norwegian locations
-- Keywords: "departures", "when is the next", "trains from", "buses from"
+- User wants to search for a stop or station
+- Keywords: "departures", "when is the next", "trains from", "buses from", "search stop", "search station", "find stop", "find station"
 - Norwegian place names present in query
 
 **Execution Flow:**
@@ -154,12 +156,14 @@ Note: `timeRange` is in seconds (10 minutes = 600 seconds).
 1. **Extract stop name** from user query (e.g., "Oslo S", "Bergen stasjon")
 2. **Run search-stop.sh** with the stop name
 3. **Handle matches:**
-   - One match: Confirm with user before proceeding
-   - Multiple matches: Show table, ask user to select
+   - One match: Confirm with user before proceeding (if getting departures)
+   - Multiple matches: Show table, ask user to select (if getting departures) or just display results (if only searching)
    - No matches: Inform user, suggest trying different search term
-4. **Extract time window** from query (default: 10 minutes if not specified)
-5. **Run get-departures.sh** with selected stop ID and time window
-6. **Present departures** table to user
+4. **If user wants departures:**
+   - Extract time window from query (default: 10 minutes if not specified)
+   - Run get-departures.sh with selected stop ID and time window
+   - Present departures table to user
+5. **If user only wants to search:** Stop after showing search results
 
 **Error Handling:**
 - Script exit code != 0: Read STDERR, explain error to user
@@ -167,6 +171,8 @@ Note: `timeRange` is in seconds (10 minutes = 600 seconds).
 - Scripts missing: Inform user that query tools need installation
 
 **Example Interaction:**
+
+*Departures query:*
 ```
 User: "Show me trains from Oslo S in the next 20 minutes"
 
@@ -182,6 +188,21 @@ TIME    LINE    DESTINATION         PLATFORM    MODE
 14:23   L1      Lillestrøm          3           rail
 14:30   R10     Eidsvoll            5           rail
 14:35   L2      Ski                 2           rail
+```
+
+*Search only query:*
+```
+User: "Search for stops named Oslo"
+
+Claude:
+[runs search-stop.sh "Oslo"]
+
+Found these stops:
+
+ID                          NAME                    LOCALITY
+NSR:StopPlace:59872        Oslo S                  Oslo
+NSR:StopPlace:58366        Oslo Sentralstasjon     Oslo
+NSR:StopPlace:58195        Oslo bussterminal       Oslo
 ```
 
 ## Input Validation & Security
@@ -322,7 +343,8 @@ set -euo pipefail
 2. User query with ambiguous name → selection flow
 3. User query with explicit time → uses specified minutes
 4. User query without time → uses 10 minute default
-5. Network failure → graceful error handling
+5. User search-only query → displays results without proceeding to departures
+6. Network failure → graceful error handling
 
 ### Success Criteria
 
