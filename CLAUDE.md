@@ -103,9 +103,15 @@ The Entur skill is located in `.claude/skills/entur/SKILL.md` and provides conve
    - Displays results table
    - Stops after showing matches
 
+3. **Disruption Queries** - "What are the current disruptions?"
+   - Fetches service disruptions across Norway
+   - Displays 20 most recent active disruptions
+   - No stop search required
+
 **Scripts:**
 
 - `.claude/skills/entur/scripts/search-stop.sh "stop name"` - Search for stops
 - `.claude/skills/entur/scripts/get-departures.sh "NSR:StopPlace:XXXXX" MINUTES` - Get departures
+- `.claude/skills/entur/scripts/get-disruptions.sh` - Check service disruptions
 
 Both scripts can be run standalone from the command line for testing.
